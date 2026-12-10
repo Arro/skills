@@ -72,11 +72,18 @@ if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$BRANCH"; then
   exit 3
 fi
 
+# The guard below and the worktree both read origin/main, so fetch first.
+git -C "$MAIN" fetch origin --quiet
+
 # The dev script must both defer to $PORT and source .env.local into its own
 # shell, or the PORT assigned below is silently ignored and the worktree serves
-# on a port that may belong to the main checkout.
-if [ "$PORT_GUARD" -eq 1 ] && [ -f "$MAIN/package.json" ]; then
-  guard_output="$(python3 "$SCRIPT_DIR/lib/dev-port-guard.py" "$MAIN/package.json")"
+# on a port that may belong to the main checkout. It reads package.json as
+# origin/main has it, since that is what the worktree gets: the main checkout's
+# own copy may be behind (a dev-script fix merged but not pulled) or carry
+# uncommitted edits.
+if [ "$PORT_GUARD" -eq 1 ] && git -C "$MAIN" cat-file -e origin/main:package.json 2>/dev/null; then
+  guard_output="$(git -C "$MAIN" show origin/main:package.json \
+    | python3 "$SCRIPT_DIR/lib/dev-port-guard.py" /dev/stdin)"
   PINNED_PORTS="$(printf '%s\n' "$guard_output" | sed -n 's/^PINNED //p')"
   if printf '%s\n' "$guard_output" | grep -q '^PROBLEMS$'; then
     echo "REFUSING: this project's dev script would ignore the assigned PORT." >&2
@@ -105,7 +112,6 @@ mkdir -p "$GIT_COMMON/info"
 grep -qxF '/.worktrees/' "$GIT_COMMON/info/exclude" 2>/dev/null \
   || echo '/.worktrees/' >> "$GIT_COMMON/info/exclude"
 
-git -C "$MAIN" fetch origin --quiet
 # Branch point is always origin/main — the skill forbids stacked PRs.
 git -C "$MAIN" worktree add "$WT" -b "$BRANCH" origin/main
 
@@ -169,8 +175,9 @@ else
 fi
 
 # Secondary ports, declared in the project's own worktree doc as e.g.
-# "INNGEST_PORT = PORT + 10000".
-if [ -f "$MAIN/docs/agents/worktrees.md" ]; then
+# "INNGEST_PORT = PORT + 10000". Read from the worktree, which is origin/main,
+# for the same reason the port guard reads origin/main.
+if [ -f "$WT/docs/agents/worktrees.md" ]; then
   while read -r name offset; do
     [ -n "${name:-}" ] || continue
     set_env_var "$name" "$((port + offset))"
@@ -179,7 +186,7 @@ if [ -f "$MAIN/docs/agents/worktrees.md" ]; then
       /^##[[:space:]]*Secondary ports/ { in_block = 1; next }
       in_block && /^##[[:space:]]/     { exit }
       in_block                         { print }
-    ' "$MAIN/docs/agents/worktrees.md" \
+    ' "$WT/docs/agents/worktrees.md" \
     | grep -oE '[A-Z][A-Z_]*_PORT[[:space:]]*=[[:space:]]*PORT[[:space:]]*\+[[:space:]]*[0-9]+' \
     | sed -E 's/[[:space:]]*=[[:space:]]*PORT[[:space:]]*\+[[:space:]]*/ /')
 fi
@@ -210,7 +217,7 @@ worktree ready
   cd "$WT" for the rest of the session.
 EOF
 
-if [ -f "$MAIN/docs/agents/worktrees.md" ]; then
+if [ -f "$WT/docs/agents/worktrees.md" ]; then
   cat <<EOF
 
 STILL YOURS TO DO — this project has docs/agents/worktrees.md. Read it and

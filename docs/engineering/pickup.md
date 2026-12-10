@@ -27,7 +27,7 @@ Before claiming anything, `pickup` does the `git checkout main && git pull` you'
 
 ## The worktree
 
-All work happens in `$MAIN/.worktrees/<id>` — never the main checkout, which other sessions may be using. Setup is scripted: the worktree branches off `origin/main`, gets every root-level `.env*` copied in, a collision-free `PORT` assigned (stable-hashed from the ticket, bumped past anything claimed), and dependencies installed. The scripts refuse rather than half-do — an existing worktree, or a dev script that would silently ignore `PORT`, stops the run.
+All work happens in `$MAIN/.worktrees/<id>`, never the main checkout, which other sessions may be using. Setup is scripted: the worktree branches off `origin/main`, gets every root-level `.env*` copied in, a collision-free `PORT` assigned (stable-hashed from the ticket, bumped past anything claimed), and dependencies installed. The scripts refuse rather than half-do: an existing worktree, or a dev script on `origin/main` that would silently ignore `PORT`, stops the run.
 
 Two guardrails do the most work:
 
