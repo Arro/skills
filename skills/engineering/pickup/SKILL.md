@@ -118,7 +118,7 @@ If it prints nothing, use `gh` as it is. Never `gh auth switch`: it changes the 
 
    It creates nothing and exits non-zero in two cases, both stop-and-ask:
    - **The worktree or branch already exists** — an earlier run didn't clean up. Don't silently reuse it.
-   - **The dev script would ignore the assigned `PORT`.** Two things must both hold or the assignment is silently lost: the script expresses its port as `${PORT:-<pinned default>}` rather than a hardcoded `-p` number (a hardcoded flag always wins), and it **sources `.env.local` into its own shell invocation before that flag is expanded** — `${PORT:-3008}` is substituted by the shell `npm` spawns, long before Node exists or any dotenv loader runs, so writing `PORT` into `.env.local` alone never reaches it. The fix is a one-time change to the project's own `package.json`:
+   - **The dev script would ignore the assigned `PORT`.** Two things must both hold or the assignment is silently lost: the script expresses its port as `${PORT:-<pinned default>}` rather than a hardcoded `-p` number (a hardcoded flag always wins), and it **sources `.env.local` into its own shell invocation before that flag is expanded**: `${PORT:-3008}` is substituted by the shell `npm` spawns, long before Node exists or any dotenv loader runs, so writing `PORT` into `.env.local` alone never reaches it. The script checks `package.json` as `origin/main` has it, because that is what the worktree gets: a fix merged but not yet pulled into the main checkout passes, and an uncommitted fix in the main checkout does not. The fix is a one-time change to the project's own `package.json`:
      ```
      "dev": "set -a; [ -f .env.local ] && . ./.env.local; set +a; next dev -p ${PORT:-3008}"
      ```
