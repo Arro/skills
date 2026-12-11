@@ -72,3 +72,5 @@ Only offer to create an ADR when all three are true:
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
 
 If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+
+A **screen decision** (what a given screen says and where its controls sit: copy, a button's verb, placement, order, layout, styling) is cheap to reverse, so it fails the first test. It stays in the issue, spec, or prototype that settled it. An ADR that does clear the bar records the decision itself, and leaves how a screen shows it to those same places.
