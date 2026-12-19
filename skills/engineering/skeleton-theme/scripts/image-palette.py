@@ -2,14 +2,14 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=11"]
 # ///
-"""The colours an image is made of, as exact hex values to pick seeds from.
+"""The colors an image is made of, as exact hex values to pick seeds from.
 
-    uv run image-palette.py <image> [colour count, default 32]
+    uv run image-palette.py <image> [color count, default 32]
 
-Prints one line per colour, most of the image first: hex, share of the
+Prints one line per color, most of the image first: hex, share of the
 image, OKLCH lightness and chroma. Shrinking and quantizing averages
-neighbouring pixels, so a small vivid accent can come out duller than it
-looks; its line is still the nearest real colour to start from.
+neighboring pixels, so a small vivid accent can come out duller than it
+looks; its line is still the nearest real color to start from.
 """
 
 import math
@@ -36,13 +36,13 @@ def oklch_lightness_and_chroma(red: int, green: int, blue: int) -> tuple[float, 
 def main() -> None:
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    colour_count = int(sys.argv[2]) if len(sys.argv) == 3 else 32
+    color_count = int(sys.argv[2]) if len(sys.argv) == 3 else 32
     image = Image.open(sys.argv[1]).convert("RGB")
     image.thumbnail((512, 512))
-    quantized = image.quantize(colors=colour_count, method=Image.Quantize.MEDIANCUT)
+    quantized = image.quantize(colors=color_count, method=Image.Quantize.MEDIANCUT)
     palette = quantized.getpalette()
     pixel_count = quantized.width * quantized.height
-    for count, index in sorted(quantized.getcolors(colour_count), reverse=True):
+    for count, index in sorted(quantized.getcolors(color_count), reverse=True):
         red, green, blue = palette[index * 3 : index * 3 + 3]
         lightness, chroma = oklch_lightness_and_chroma(red, green, blue)
         print(

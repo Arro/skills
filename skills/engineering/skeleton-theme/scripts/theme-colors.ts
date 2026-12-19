@@ -1,7 +1,7 @@
 import { Hsluv } from "hsluv@1.0.1";
 
-// A theme's colours, the way they are made on tints.dev: one seed
-// colour per Skeleton colour, spread into its 50 to 950 shades, written out
+// A theme's colors, the way they are made on tints.dev: one seed
+// color per Skeleton color, spread into its 50 to 950 shades, written out
 // in OKLCH. `shades` is tints.dev's palette (createSwatches in
 // github.com/SimeonGriggs/tints.dev) with its defaults: "perceived" mode, no
 // hue or saturation tweak, lightness from 100 to 0. The seed keeps its HSLuv
@@ -12,7 +12,7 @@ import { Hsluv } from "hsluv@1.0.1";
 export const STOPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 export type Stop = (typeof STOPS)[number];
 
-// Each stop's colour, "#RRGGBB".
+// Each stop's color, "#RRGGBB".
 export type Shades = Record<Stop, string>;
 
 export type Seed = { hex: string; stop?: Stop };
@@ -100,7 +100,7 @@ export function shades({ hex, stop = seedStop(hex) }: Seed): Shades {
   ) as Shades;
 }
 
-// The colour in Skeleton's notation, `oklch(62.35% 0.093 236.4deg)`; a grey
+// The color in Skeleton's notation, `oklch(62.35% 0.093 236.4deg)`; a gray
 // has no hue.
 export function oklch(hex: string): string {
   const [r, g, b] = rgb(hex).map(linear);
@@ -117,8 +117,8 @@ export function oklch(hex: string): string {
   return `oklch(${percent} ${+chroma.toFixed(3)} ${+hue.toFixed(2)}deg)`;
 }
 
-// One colour's lines of a Skeleton theme: its shades, then the text colour
-// on each, the colour's own 950 or 50, whichever stands out more, as
+// One color's lines of a Skeleton theme: its shades, then the text color
+// on each, the color's own 950 or 50, whichever stands out more, as
 // Skeleton's own themes pair them.
 export function themeColorLines(name: SkeletonColor, seed: Seed): string[] {
   const colors = shades(seed);
