@@ -1,10 +1,13 @@
 import {
+  contrastRatio,
   hexColor,
   isStop,
+  labelOn,
   oklch,
   type Seed,
   SKELETON_COLORS,
   type SkeletonColor,
+  seedStop,
   shades,
   themeColorLines,
 } from "./theme-colors";
@@ -16,8 +19,11 @@ import {
 //     success=63947C warning=FFC537 error=C2452D surface=7A746B
 //
 // Each seed stands at the stop tints.dev picks for it; `primary=31759B@500`
-// pins one instead. Every color is needed. The surface's two backgrounds, its
-// 50 and 950, go to stderr.
+// pins one instead. Every color is needed. The color lines are all of
+// stdout. What to judge the cast by goes to stderr: the surface's two
+// backgrounds, its 50 and 950, then one line per color, its filled button:
+// where the seed stands, the 500 that gives, the label on that 500 with its
+// contrast, and the 500's contrast against each background.
 
 function seed(arg: string): [SkeletonColor, Seed] {
   const match = /^(\w+)=#?([0-9a-f]{6})(?:@(\d+))?$/i.exec(arg);
@@ -40,3 +46,15 @@ const surface = shades(seeds.get("surface")!);
 console.error(
   `Surface backgrounds: light ${surface[50]} ${oklch(surface[50])}, dark ${surface[950]} ${oklch(surface[950])}`,
 );
+
+const ratio = (a: string, b: string) => `${contrastRatio(a, b).toFixed(1)}:1`;
+for (const name of SKELETON_COLORS) {
+  const { hex, stop } = seeds.get(name)!;
+  const colors = shades({ hex, stop });
+  const label = labelOn(colors, 500);
+  console.error(
+    `${name}: seed ${hex} ${stop ? `pinned at ${stop}` : `lands on ${seedStop(hex)}`}; ` +
+      `500 ${colors[500]}, ${label} label ${ratio(colors[500], colors[label === "dark" ? 950 : 50])}; ` +
+      `on the light background ${ratio(colors[500], surface[50])}, on the dark ${ratio(colors[500], surface[950])}`,
+  );
+}

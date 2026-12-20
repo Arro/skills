@@ -105,7 +105,7 @@ Off the main flow entirely.
 - **`/teach`**: learn a concept over multiple sessions, using the current directory as a stateful workspace.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
 - **`/gpt-image-2`** is for when the deliverable is an image file: generate, edit, or blend with OpenAI's gpt-image-2 through the `mcp-image` MCP server, filed per project by slug and prefix. One image per call, then wait for the verdict, since every call costs money.
-- **`/skeleton-theme`** makes a Skeleton theme from a picture (a Midjourney compilation, a set of paintings) or from seed colors: it reads exact hex values off the image, proposes one seed per Skeleton color for your verdict, then writes a copy of a Skeleton preset with only the colors changed, the seeds recorded in its header so the colors can be printed again.
+- **`/skeleton-theme`** makes a Skeleton theme from a picture (a Midjourney style, a set of paintings) or from seed colors: it reads exact hex values off the image and the form (fonts, corners, edges, spacing) off how the picture is drawn, proposes one seed per Skeleton color and the form for your verdict, on your project's real page where its dev server is running, then writes a copy of Skeleton's cerberus preset with its colors and form changed, the seeds recorded in its header so the colors can be printed again.
 - **`/obsidian-vault`**: search, create, and organize notes in the Obsidian vault: wikilinks, index notes, Title Case, links over folders.
 - **`/edit-article`** improves an article draft: it restructures sections so information dependencies read in order, then tightens prose section by section, confirming each with you.
 
