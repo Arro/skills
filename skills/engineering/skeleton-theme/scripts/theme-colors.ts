@@ -117,16 +117,19 @@ export function oklch(hex: string): string {
   return `oklch(${percent} ${+chroma.toFixed(3)} ${+hue.toFixed(2)}deg)`;
 }
 
-// One color's lines of a Skeleton theme: its shades, then the text color
-// on each, the color's own 950 or 50, whichever stands out more, as
-// Skeleton's own themes pair them.
+// The text color a shade carries, its label: the color's own 950 ("dark") or
+// 50 ("light"), whichever stands out more, as Skeleton's own themes pair them.
+export function labelOn(colors: Shades, stop: Stop): "dark" | "light" {
+  return contrastRatio(colors[stop], colors[950]) >= contrastRatio(colors[stop], colors[50]) ? "dark" : "light";
+}
+
+// One color's lines of a Skeleton theme: its shades, then the label on each.
 export function themeColorLines(name: SkeletonColor, seed: Seed): string[] {
   const colors = shades(seed);
   const tokens = STOPS.map((stop) => `\t--color-${name}-${stop}: ${oklch(colors[stop])};`);
-  const contrast = STOPS.map((stop) => {
-    const dark = contrastRatio(colors[stop], colors[950]) >= contrastRatio(colors[stop], colors[50]);
-    return `\t--color-${name}-contrast-${stop}: var(--color-${name}-contrast-${dark ? "dark" : "light"});`;
-  });
+  const contrast = STOPS.map(
+    (stop) => `\t--color-${name}-contrast-${stop}: var(--color-${name}-contrast-${labelOn(colors, stop)});`,
+  );
   return [
     ...tokens,
     `\t--color-${name}-contrast-dark: var(--color-${name}-950);`,
